@@ -1,0 +1,18 @@
+{
+  "hosting": {
+    "public": "firebase-public",
+    "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
+    "redirects": [
+      {
+        "source": "/",
+        "destination": "https://46-225-218-182.sslip.io/",
+        "type": 302
+      },
+      {
+        "source": "/:rest*",
+        "destination": "https://46-225-218-182.sslip.io/:rest*",
+        "type": 302
+      }
+    ]
+  }
+}

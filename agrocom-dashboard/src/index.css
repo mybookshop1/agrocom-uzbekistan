@@ -1,0 +1,402 @@
+@import "tailwindcss";
+
+/* =============================================================
+   AGROCOM — DUAL THEME SYSTEM
+   Стратегия:
+   1. CSS-переменные для дизайн-токенов (фон, surface, текст, акценты)
+   2. Класс .dark / .light на <html> переключает значения переменных
+   3. Tailwind v4 dark: variant работает через .dark класс (см. @custom-variant)
+   4. Жёсткие цвета (text-white, text-slate-*, bg-slate-*) автоматически
+      адаптируются в светлой теме через :where(.light) CSS-overrides
+      (specificity = 0, чтобы любой dark:* override сработал поверх).
+   ============================================================= */
+
+@custom-variant dark (&:where(.dark, .dark *));
+@custom-variant light (&:where(.light, .light *));
+
+@theme {
+  --color-background: var(--bg-app);
+  --color-surface: var(--bg-surface);
+  --color-surface-hover: var(--bg-surface-hover);
+  --color-border: var(--border-default);
+  --color-primary: #10B981;
+  --color-danger: #EF4444;
+  --color-warning: #F59E0B;
+  --color-info: #3B82F6;
+}
+
+/* =============================================================
+   ТЁМНАЯ ТЕМА (default)
+   ============================================================= */
+:root,
+:root.dark {
+  /* Background layers */
+  --bg-app:           #0B1120;                    /* main page background */
+  --bg-app-2:         #0F172A;                    /* secondary surface (cards w/o blur) */
+  --bg-surface:       rgba(15, 23, 42, 0.6);      /* glassmorphism translucent */
+  --bg-surface-hover: rgba(30, 41, 59, 0.8);
+  --bg-elevated:      rgba(30, 41, 59, 0.6);      /* nested cards */
+  --bg-input:         rgba(15, 23, 42, 0.5);
+  
+  /* Borders */
+  --border-default:   rgba(51, 65, 85, 0.5);
+  --border-strong:    rgba(71, 85, 105, 0.7);
+  --border-subtle:    rgba(51, 65, 85, 0.25);
+  
+  /* Foreground (text) */
+  --fg-primary:       #F8FAFC;                    /* slate-50 */
+  --fg-secondary:     #E2E8F0;                    /* slate-200 */
+  --fg-muted:         #94A3B8;                    /* slate-400 */
+  --fg-subtle:        #64748B;                    /* slate-500 */
+  --fg-inverse:       #0F172A;                    /* slate-900 (used on light pills) */
+  
+  /* Accent (emerald) */
+  --accent:           #10B981;                    /* emerald-500 */
+  --accent-strong:    #059669;                    /* emerald-600 */
+  --accent-soft:      rgba(16, 185, 129, 0.10);
+  --accent-glow:      rgba(16, 185, 129, 0.45);
+  
+  /* Background blob effects */
+  --blob-1:           rgba(16, 185, 129, 0.05);
+  --blob-2:           rgba(59, 130, 246, 0.05);
+  
+  /* Scrollbar */
+  --scroll-track:     #0B1120;
+  --scroll-thumb:     #334155;
+  --scroll-thumb-hov: #475569;
+  
+  /* Shadows */
+  --shadow-card:      0 4px 6px -1px rgba(0,0,0,0.10), 0 2px 4px -1px rgba(0,0,0,0.06);
+  --shadow-glow:      0 0 12px var(--accent-glow);
+
+  color-scheme: dark;
+}
+
+/* =============================================================
+   СВЕТЛАЯ ТЕМА — "Fresh Meadow"
+   
+   Концепция: тёплая аграрная палитра. Фон — мягкий sage-зелёный
+   (как утреннее поле), карточки — тёплый белый с зелёными тенями,
+   текст — глубокий лесной зелёный (не скучный slate-900), акценты —
+   насыщенный emerald-600/700, блобы — яркие и живые.
+   
+   Принцип — не "белое на белом", а зелёная природа.
+   ============================================================= */
+:root.light {
+  /* === Фоны — тёплый sage-зелёный ===
+     #E8F2E6: очень мягкий sage — как молодая трава ранним утром
+     #F4FBF2: чуть более светлый — secondary поверхности            */
+  --bg-app:           #E8F2E6;
+  --bg-app-2:         #F4FBF2;
+  /* Glassmorphism: полупрозрачный белый с лёгким тёплым тинтом */
+  --bg-surface:       rgba(248, 255, 246, 0.88);
+  --bg-surface-hover: rgba(240, 255, 236, 0.96);
+  /* Elevated cards: чистый белый поверх sage фона */
+  --bg-elevated:      rgba(255, 255, 255, 0.95);
+  --bg-input:         rgba(255, 255, 255, 0.92);
+  
+  /* === Бордеры — sage-зелёные, не холодные grey === */
+  --border-default:   rgba(110, 165, 100, 0.25);   /* sage green */
+  --border-strong:    rgba(90, 145, 80, 0.38);
+  --border-subtle:    rgba(140, 190, 130, 0.15);
+  
+  /* === Текст — глубокий лесной зелёный ===
+     Не скучный тёмно-серый, а живой forest green                  */
+  --fg-primary:       #1A3320;   /* очень тёмный forest — сочно и читабельно */
+  --fg-secondary:     #2D5035;   /* тёмный forest */
+  --fg-muted:         #4A7055;   /* medium sage-forest */
+  --fg-subtle:        #6B8E73;   /* приглушённый sage */
+  --fg-inverse:       #F4FBF2;   /* почти белый для тёмных элементов */
+  
+  /* === Акцент — яркий emerald ===
+     Чуть более насыщенный, чем в тёмной теме, чтобы выделяться на светлом */
+  --accent:           #16A34A;   /* emerald-600 — ярко */
+  --accent-strong:    #166534;   /* emerald-800 — глубоко */
+  --accent-soft:      rgba(22, 163, 74, 0.12);
+  --accent-glow:      rgba(22, 163, 74, 0.28);
+  
+  /* === Блобы — живые и заметные ===
+     В светлой теме блобы должны быть ВИДНЕЕ — они создают глубину */
+  --blob-1:           rgba(16, 185, 129, 0.20);   /* яркий emerald сверху */
+  --blob-2:           rgba(234, 179, 8, 0.13);    /* тёплый золотой снизу */
+  --blob-3:           rgba(59, 130, 246, 0.08);   /* голубой акцент */
+  
+  /* === Scrollbar — sage-тон === */
+  --scroll-track:     #E8F2E6;
+  --scroll-thumb:     rgba(90, 145, 80, 0.35);
+  --scroll-thumb-hov: rgba(90, 145, 80, 0.55);
+  
+  /* === Тени — цветные (зелёные), не серые ===
+     Это то, что даёт "душу" — тени с оттенком цвета                */
+  --shadow-card:
+    0 4px 20px -4px rgba(22, 163, 74, 0.14),
+    0 2px 8px -2px rgba(22, 163, 74, 0.08),
+    0 0 0 1px rgba(110, 165, 100, 0.12);
+  --shadow-glow:
+    0 4px 24px rgba(22, 163, 74, 0.18),
+    0 0 0 1px rgba(22, 163, 74, 0.12);
+
+  /* Sidebar-специфика (используется в JSX) */
+  --sidebar-bg:        linear-gradient(180deg, #1A4A2A 0%, #0F2D1A 60%, #0A2015 100%);
+  --sidebar-border:    rgba(22, 163, 74, 0.20);
+  --sidebar-fg:        rgba(200, 235, 200, 0.85);
+  --sidebar-fg-muted:  rgba(150, 200, 150, 0.60);
+  --sidebar-active-bg: rgba(22, 163, 74, 0.18);
+  --sidebar-active-fg: #6EE7A6;    /* яркий mint */
+  --sidebar-hover-bg:  rgba(255,255,255,0.06);
+  
+  color-scheme: light;
+}
+
+/* =============================================================
+   BASE
+   ============================================================= */
+@layer base {
+  body {
+    background-color: var(--bg-app);
+    color: var(--fg-primary);
+    font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    transition: background-color 0.3s ease, color 0.3s ease;
+  }
+  
+  /* Smooth transitions for theme switch — но не для transform/opacity (анимации) */
+  html.theme-transition,
+  html.theme-transition * {
+    transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, box-shadow 0.3s ease !important;
+  }
+}
+
+/* =============================================================
+   UTILITIES (semantic helpers)
+   ============================================================= */
+@layer utilities {
+  /* Glass cards */
+  .glass-panel {
+    background: var(--bg-surface);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--border-default);
+    box-shadow: var(--shadow-card);
+  }
+  
+  .glass-panel-hover:hover {
+    background: var(--bg-surface-hover);
+    border-color: var(--accent-glow);
+    transition: all 0.3s ease;
+  }
+  
+  /* Semantic text utilities */
+  .text-fg { color: var(--fg-primary); }
+  .text-fg-secondary { color: var(--fg-secondary); }
+  .text-fg-muted { color: var(--fg-muted); }
+  .text-fg-subtle { color: var(--fg-subtle); }
+  
+  /* Semantic backgrounds */
+  .bg-app { background-color: var(--bg-app); }
+  .bg-app-2 { background-color: var(--bg-app-2); }
+  .bg-surface { background-color: var(--bg-surface); }
+  .bg-elevated { background-color: var(--bg-elevated); }
+  .bg-input { background-color: var(--bg-input); }
+  
+  /* Borders */
+  .border-app { border-color: var(--border-default); }
+  
+  /* Neon text effects — отключаются в светлой теме (чтобы не выглядело странно) */
+  .neon-text-primary {
+    text-shadow: 0 0 10px var(--accent-glow);
+  }
+  
+  .neon-text-danger {
+    text-shadow: 0 0 10px rgba(239, 68, 68, 0.45);
+  }
+  
+  .neon-text-warning {
+    text-shadow: 0 0 10px rgba(245, 158, 11, 0.45);
+  }
+  
+  /* В светлой теме приглушаем неоны (text-shadow выглядит грязно на светлом) */
+  :where(.light) .neon-text-primary,
+  :where(.light) .neon-text-danger,
+  :where(.light) .neon-text-warning {
+    text-shadow: none;
+  }
+}
+
+/* =============================================================
+   SCROLLBAR — адаптируется к теме
+   ============================================================= */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--scroll-track);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--scroll-thumb);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--scroll-thumb-hov);
+}
+
+/* =============================================================
+   LIGHT THEME — глобальная адаптация Tailwind utility-классов
+   
+   Стратегия: используем :where() (specificity 0), чтобы любой
+   точечный override через dark:/light: переменные работал поверх.
+   
+   Принцип: жёсткие цвета (text-white, text-slate-200..500, 
+   bg-slate-700..900 + alpha варианты) подменяются на инверсные
+   значения, чтобы существующие компоненты автоматически выглядели
+   корректно в светлой теме.
+   ============================================================= */
+
+/* =============================================================
+   LIGHT THEME — глобальные overrides под палитру "Fresh Meadow"
+   ============================================================= */
+
+:where(.light) {
+  
+  /* === ТЕКСТ === */
+  & .text-white            { color: var(--fg-primary); }
+  & .text-slate-50         { color: var(--fg-primary); }
+  & .text-slate-100        { color: var(--fg-primary); }
+  & .text-slate-200        { color: var(--fg-secondary); }
+  & .text-slate-300        { color: var(--fg-secondary); }
+  & .text-slate-400        { color: var(--fg-muted); }
+  & .text-slate-500        { color: var(--fg-subtle); }
+  & .text-slate-600        { color: var(--fg-subtle); }
+  & .hover\:text-slate-200:hover { color: var(--fg-primary); }
+  & .hover\:text-slate-300:hover { color: var(--fg-secondary); }
+  & .hover\:text-white:hover     { color: var(--fg-primary); }
+  
+  /* === ФОНЫ — slate тёмные → sage светлые ===
+     Используем тёплые sage/green тона вместо холодного серого    */
+  & .bg-slate-900          { background-color: rgba(244, 251, 242, 0.97); }
+  & .bg-slate-900\/95      { background-color: rgba(244, 251, 242, 0.95); }
+  & .bg-slate-900\/80      { background-color: rgba(244, 251, 242, 0.82); }
+  & .bg-slate-900\/60      { background-color: rgba(244, 251, 242, 0.65); }
+  & .bg-slate-900\/50      { background-color: rgba(244, 251, 242, 0.55); }
+  & .bg-slate-900\/40      { background-color: rgba(244, 251, 242, 0.45); }
+  & .bg-slate-900\/30      { background-color: rgba(244, 251, 242, 0.35); }
+  
+  & .bg-slate-800          { background-color: rgba(240, 250, 238, 0.95); }
+  & .bg-slate-800\/80      { background-color: rgba(240, 250, 238, 0.80); }
+  & .bg-slate-800\/70      { background-color: rgba(240, 250, 238, 0.70); }
+  & .bg-slate-800\/60      { background-color: rgba(240, 250, 238, 0.62); }
+  & .bg-slate-800\/50      { background-color: rgba(240, 250, 238, 0.55); }
+  & .bg-slate-800\/40      { background-color: rgba(240, 250, 238, 0.45); }
+  & .bg-slate-800\/30      { background-color: rgba(240, 250, 238, 0.35); }
+  
+  & .bg-slate-700          { background-color: rgba(232, 246, 228, 0.80); }
+  & .bg-slate-700\/60      { background-color: rgba(232, 246, 228, 0.62); }
+  & .bg-slate-700\/50      { background-color: rgba(232, 246, 228, 0.55); }
+  & .bg-slate-700\/40      { background-color: rgba(232, 246, 228, 0.45); }
+  & .bg-slate-700\/30      { background-color: rgba(232, 246, 228, 0.35); }
+  
+  /* hover bg */
+  & .hover\:bg-slate-800\/50:hover { background-color: rgba(220, 242, 215, 0.65); }
+  & .hover\:bg-slate-800\/60:hover { background-color: rgba(220, 242, 215, 0.72); }
+  & .hover\:bg-slate-700\/50:hover { background-color: rgba(232, 246, 228, 0.70); }
+  & .hover\:bg-slate-700\/60:hover { background-color: rgba(232, 246, 228, 0.80); }
+  & .hover\:bg-slate-800\/40:hover { background-color: rgba(220, 242, 215, 0.55); }
+  
+  /* === БОРДЕРЫ — sage-зелёные === */
+  & .border-slate-900       { border-color: rgba(90, 145, 80, 0.30); }
+  & .border-slate-800       { border-color: rgba(110, 165, 100, 0.28); }
+  & .border-slate-800\/50   { border-color: rgba(110, 165, 100, 0.22); }
+  & .border-slate-800\/40   { border-color: rgba(110, 165, 100, 0.18); }
+  & .border-slate-800\/30   { border-color: rgba(110, 165, 100, 0.14); }
+  & .border-slate-700       { border-color: rgba(110, 165, 100, 0.28); }
+  & .border-slate-700\/50   { border-color: rgba(110, 165, 100, 0.22); }
+  & .border-slate-700\/40   { border-color: rgba(110, 165, 100, 0.18); }
+  & .border-slate-700\/30   { border-color: rgba(110, 165, 100, 0.14); }
+  & .border-slate-700\/25   { border-color: rgba(110, 165, 100, 0.12); }
+  & .border-slate-600\/50   { border-color: rgba(90, 145, 80, 0.25); }
+  & .border-slate-600\/40   { border-color: rgba(90, 145, 80, 0.22); }
+  & .border-slate-600\/30   { border-color: rgba(90, 145, 80, 0.18); }
+  & .hover\:border-slate-600\/50:hover { border-color: rgba(22, 163, 74, 0.35); }
+  & .hover\:border-slate-700\/40:hover { border-color: rgba(22, 163, 74, 0.30); }
+  
+  /* dividers */
+  & .bg-slate-700\/50       { background-color: rgba(110, 165, 100, 0.20); }
+  & .bg-slate-600\/50       { background-color: rgba(90, 145, 80, 0.18); }
+  
+  /* === HARDCODED COLORS === */
+  & .bg-\[\#0B1120\]        { background-color: var(--bg-app); }
+  & .border-\[\#0B1120\]    { border-color: var(--bg-app); }
+  
+  /* === АКЦЕНТНЫЕ ЦВЕТА — усиленные для читаемости на светлом === */
+  & .text-emerald-400       { color: #16A34A; }   /* emerald-600 */
+  & .text-emerald-300       { color: #166534; }   /* emerald-800 */
+  & .text-amber-400         { color: #D97706; }   /* amber-600 */
+  & .text-amber-300         { color: #B45309; }   /* amber-700 */
+  & .text-red-400           { color: #DC2626; }
+  & .text-red-300           { color: #B91C1C; }
+  & .text-blue-400          { color: #2563EB; }
+  & .text-blue-300          { color: #1D4ED8; }
+  & .text-purple-400        { color: #7C3AED; }
+  & .text-cyan-400          { color: #0891B2; }
+  & .text-cyan-300          { color: #0E7490; }
+  & .text-rose-400          { color: #E11D48; }
+  & .text-orange-400        { color: #EA580C; }
+
+  /* Placeholder */
+  & .placeholder-slate-500::placeholder { color: var(--fg-subtle); }
+  
+  /* Focus rings */
+  & .focus\:ring-emerald-500\/50:focus  { --tw-ring-color: rgba(22, 163, 74, 0.35); }
+  & .focus\:border-emerald-500\/50:focus { border-color: rgba(22, 163, 74, 0.55); }
+  
+  /* Leaflet */
+  & .leaflet-container { background: #C8DCC4; }
+  
+  /* Badge enhancements — насыщеннее в light */
+  & .bg-emerald-500\/15 { background-color: rgba(22, 163, 74, 0.12); }
+  & .bg-emerald-500\/20 { background-color: rgba(22, 163, 74, 0.14); }
+  & .bg-emerald-500\/10 { background-color: rgba(22, 163, 74, 0.10); }
+  & .bg-amber-500\/15   { background-color: rgba(245, 158, 11, 0.12); }
+  & .bg-amber-500\/20   { background-color: rgba(245, 158, 11, 0.14); }
+  & .bg-amber-500\/10   { background-color: rgba(245, 158, 11, 0.10); }
+  & .bg-red-500\/15     { background-color: rgba(239, 68, 68, 0.10); }
+  & .bg-red-500\/20     { background-color: rgba(239, 68, 68, 0.12); }
+  & .bg-red-500\/10     { background-color: rgba(239, 68, 68, 0.08); }
+  & .bg-blue-500\/15    { background-color: rgba(59, 130, 246, 0.10); }
+  & .bg-blue-500\/10    { background-color: rgba(59, 130, 246, 0.08); }
+}
+
+/* =============================================
+   Highlight Animation — для подсветки
+   обновлённых полей после внесения активности
+============================================= */
+@keyframes pulse-highlight {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.6),
+                0 0 14px 2px rgba(52, 211, 153, 0.35);
+  }
+  50% {
+    box-shadow: 0 0 0 4px rgba(52, 211, 153, 0.9),
+                0 0 22px 6px rgba(52, 211, 153, 0.55);
+  }
+}
+
+.animate-pulse-highlight {
+  animation: pulse-highlight 1.4s ease-in-out infinite;
+  border-radius: 12px;
+  position: relative;
+  z-index: 1;
+}
+
+.animate-pulse-highlight::before {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(52, 211, 153, 0.18), rgba(16, 185, 129, 0.10));
+  pointer-events: none;
+  z-index: -1;
+}
+
